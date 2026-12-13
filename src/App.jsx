@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Clock3, Instagram, MapPin, Phone } from 'lucide-react';
 import SiteHeader from './components/SiteHeader.jsx';
 import TrainingSchedule, { Status } from './components/TrainingSchedule.jsx';
@@ -56,6 +56,18 @@ export default function App() {
   const [now, setNow] = useState(() => new Date());
   const [inquiry, setInquiry] = useState(null);
 
+  const heroJoin = useRef(null);
+  const [showMobileJoin, setShowMobileJoin] = useState(false);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || !heroJoin.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowMobileJoin(!entry.isIntersecting);
+    });
+    observer.observe(heroJoin.current);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     let timer;
     function tick() {
@@ -108,7 +120,7 @@ export default function App() {
               <h1 id="hero-title">{gym.slogan}</h1>
               <p>{gym.description}</p>
               <div className="hero-actions">
-                <button type="button" className="button button-red" onClick={join}>Join Now <ArrowRight size={16} aria-hidden="true" /></button>
+                <button ref={heroJoin} type="button" className="button button-red" onClick={join}>Join Now <ArrowRight size={16} aria-hidden="true" /></button>
                 {gym.sections.schedule && <a className="button button-outline" href="#schedule">View Schedule</a>}
               </div>
             </div>
@@ -206,7 +218,11 @@ export default function App() {
         </div>
       </footer>
 
-      <div className="mobile-action"><button className="button button-red" type="button" onClick={join}>Join Now <ArrowRight size={16} aria-hidden="true" /></button></div>
+      {showMobileJoin && (
+        <div className="mobile-action">
+          <button className="button button-red" type="button" onClick={join}>Join Now <ArrowRight size={16} aria-hidden="true" /></button>
+        </div>
+      )}
 
       {inquiry && <InquiryDialog name={gym.name} demo={gym.demo} inquiry={inquiry} onClose={() => setInquiry(null)} />}
     </>
