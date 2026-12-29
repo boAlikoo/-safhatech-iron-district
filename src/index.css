@@ -205,7 +205,110 @@ body:has(dialog[open]) { overflow: hidden; }
   .offers-grid:has(> :only-child) { grid-template-columns: minmax(0, 38rem); }
   .gallery-grid { gap: .75rem; }
 }
+/* ---------- Industrial poster layer ---------- */
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1); }
+
+/* Buttons: red bar sweeps across, arrow pushes forward */
+.button { position: relative; overflow: hidden; isolation: isolate; transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .2s var(--ease-out); }
+.button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gym-red-dark); transform: translateX(-135%) skewX(-12deg); transition: transform .4s var(--ease-out); }
+.button-red::before { background: var(--gym-carbon); }
+.button-outline::before, .button-paper::before { background: var(--gym-red); }
+.button:hover::before { transform: translateX(0) skewX(-12deg) scaleX(1.2); }
+.button-outline:hover, .button-paper:hover { color: var(--gym-white); border-color: var(--gym-red); }
+.button svg { transition: transform .3s var(--ease-out); }
+.button:hover svg { transform: translateX(3px); }
+.button:active { transform: scale(.97); }
+
+/* Header links: red underline */
+.site-nav a { position: relative; }
+@media (min-width: 1024px) {
+  .site-nav a::after { content: ''; position: absolute; inset-inline: 0; bottom: .55rem; height: 2px; background: var(--gym-red); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-out); }
+  .site-nav a:hover::after { transform: scaleX(1); }
+}
+.site-nav.is-expanded a { animation: drop-in .35s var(--ease-out) both; }
+.site-nav.is-expanded a:nth-child(2) { animation-delay: .04s; } .site-nav.is-expanded a:nth-child(3) { animation-delay: .08s; }
+.site-nav.is-expanded a:nth-child(4) { animation-delay: .12s; } .site-nav.is-expanded a:nth-child(5) { animation-delay: .16s; }
+.site-nav.is-expanded a:nth-child(6) { animation-delay: .2s; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Hero: slogan slams in line by line, the photo wipes open, brackets lock on */
+.hero h1 .slam { display: block; }
+.motion .hero h1 .slam { animation: slam .8s var(--ease-out) both; animation-delay: calc(var(--i) * .12s + .15s); }
+@keyframes slam { from { opacity: 0; transform: translateX(-28px) skewX(-10deg); } }
+.motion .hero-copy > p, .motion .hero-actions { animation: rise .7s var(--ease-out) .5s both; }
+.motion .hero-actions { animation-delay: .62s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.motion .hero-crop { animation: wipe 1.1s var(--ease-out) .1s both; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.motion .hero-crop img { animation: settle 1.8s var(--ease-out) .1s both; }
+@keyframes settle { from { transform: scale(1.15); } }
+.motion .hero-status { animation: rise .6s var(--ease-out) 1s both; }
+@media (min-width: 640px) {
+  .motion .hero-photo::before, .motion .hero-photo::after { animation: lock .7s var(--ease-out) .9s both; }
+  @keyframes lock { from { opacity: 0; width: 70px; height: 70px; } }
+}
+
+/* Ticker band: facility names run across in the display face */
+.ticker { overflow: hidden; background: var(--gym-red); color: var(--gym-white); border-block: 1px solid var(--gym-red-dark); }
+.ticker-track { display: flex; width: max-content; }
+.ticker-track > span { display: flex; flex-shrink: 0; }
+.ticker-track > span > span { display: inline-flex; align-items: center; gap: 1.4rem; padding: .55rem 0 .55rem 1.4rem; font: italic 900 clamp(1.3rem, 2.6vw, 2rem)/1 var(--gym-display); text-transform: uppercase; white-space: nowrap; }
+.ticker i { font-style: normal; color: var(--gym-carbon); }
+.motion .ticker-track { animation: ticker 32s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* Section heads: red index number and a rule that extends */
+.section-head { position: relative; }
+.kicker { display: block; margin-bottom: .45rem; font: 800 .8rem/1 var(--gym-body); letter-spacing: .14em; color: var(--gym-red); }
+.section-head::after { content: ''; display: block; width: 4.5rem; height: 4px; margin-top: .9rem; background: var(--gym-red); transform-origin: left; }
+.section-heading .section-head::after { display: none; }
+.motion [data-reveal].section-head::after { transform: scaleX(0); transition: transform .9s var(--ease-out) .25s; }
+.motion [data-reveal].section-head.is-in::after { transform: scaleX(1); }
+
+/* Facilities and gallery: monochrome until you look closer */
+.facility-photo img, .gallery-photo img, .offer-photo img { filter: grayscale(.85) contrast(1.08); transition: filter .6s ease, transform .9s var(--ease-out); }
+.facility:hover .facility-photo img, .gallery-photo:hover img, .offer-card:hover .offer-photo img { filter: none; transform: scale(1.05); }
+.facility-photo { position: relative; }
+.facility-photo::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--gym-red); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out); }
+.facility:hover .facility-photo::after { transform: scaleX(1); }
+@media (hover: none) { .facility-photo img, .gallery-photo img, .offer-photo img { filter: grayscale(.25) contrast(1.05); } }
+
+/* Schedule: active day gets a red bar, the live session pulses */
+.day-picker button { transition: color .2s, background-color .2s, border-color .2s; overflow: hidden; }
+.day-picker button::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--gym-red); transform: scaleX(0); transition: transform .35s var(--ease-out); }
+.day-picker button[aria-pressed="true"]::after { transform: scaleX(1); }
+.day-picker button:hover { border-color: var(--gym-muted); }
+.motion .day-heading, .motion .session-row { animation: rise .45s var(--ease-out) both; }
+.motion .session-row:nth-of-type(2) { animation-delay: .05s; } .motion .session-row:nth-of-type(3) { animation-delay: .1s; } .motion .session-row:nth-of-type(4) { animation-delay: .15s; }
+.session-row { position: relative; transition: border-color .2s, transform .3s var(--ease-out), background-color .2s; }
+.session-row:hover { transform: translateX(4px); background: color-mix(in srgb, var(--gym-graphite) 80%, var(--gym-red)); }
+.session-row.is-active { background: linear-gradient(90deg, color-mix(in srgb, var(--gym-red) 22%, var(--gym-graphite)), var(--gym-graphite) 55%); }
+.session-row.is-active::after { content: ''; position: absolute; inset-block: -1px; left: -3px; width: 3px; background: var(--gym-white); animation: live 1.6s ease-in-out infinite; }
+@keyframes live { 50% { opacity: .15; } }
+.live-label::before { content: ''; display: inline-block; width: .45rem; height: .45rem; margin-right: .35rem; border-radius: 50%; background: var(--gym-green); animation: live 1.6s ease-in-out infinite; vertical-align: .05rem; }
+
+/* Offers: angled corner cut */
+.offer-card { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); transition: transform .4s var(--ease-out); }
+.offer-card:hover { transform: translateY(-4px); }
+.offer-price strong { display: inline-block; }
+.motion .offer-card.is-in .offer-price strong { animation: punch .6s var(--ease-out) .4s both; }
+@keyframes punch { from { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.08); } }
+
+/* Contact */
+.training-card { position: relative; overflow: hidden; }
+.training-card::before { content: '/'; position: absolute; right: 1.5rem; bottom: -2.5rem; font: italic 900 12rem/1 var(--gym-display); color: color-mix(in srgb, var(--gym-red) 22%, transparent); pointer-events: none; }
+.contact-links a { position: relative; }
+.contact-links a:hover { text-decoration: none; color: var(--gym-red); }
+
+/* Scroll reveals with stagger */
+.motion [data-reveal]:not(.section-head) { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .8s var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+.motion [data-reveal].is-in:not(.section-head) { opacity: 1; transform: none; }
+.motion .offer-card[data-reveal].is-in:hover { transform: translateY(-4px); transition-delay: 0s; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button { transition: none; }
+  .button, .button::before, .button svg, .session-row, .offer-card, .facility-photo img, .gallery-photo img, .offer-photo img, .day-picker button::after { transition: none; }
+  .session-row.is-active::after, .live-label::before, .site-nav.is-expanded a { animation: none; }
+  .button:hover svg, .session-row:hover, .offer-card:hover, .facility:hover .facility-photo img, .gallery-photo:hover img, .offer-card:hover .offer-photo img { transform: none; }
 }

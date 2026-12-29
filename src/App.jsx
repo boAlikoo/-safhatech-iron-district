@@ -12,6 +12,30 @@ import { getGymStatus, weeklyHours } from './utils/openingHours.js';
 import { getActiveOffers } from './utils/offers.js';
 import { getInquiry, getWhatsAppUrl } from './utils/whatsapp.js';
 
+// Motion is opt-in: the hidden starting states in index.css only apply under html.motion,
+// which is skipped for visitors who prefer reduced motion or browsers without IntersectionObserver.
+const motionAllowed = typeof window !== 'undefined' && 'IntersectionObserver' in window
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (motionAllowed) document.documentElement.classList.add('motion');
+
+// Adds .is-in to [data-reveal] elements the first time they scroll into view.
+// refreshKey changes when sections appear or disappear (for example when an offer expires).
+function useReveal(refreshKey) {
+  useEffect(() => {
+    if (!motionAllowed) return undefined;
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-in'); observer.unobserve(entry.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [refreshKey]);
+}
+
+// Small numbered label above each section title ("01 /").
+function Kicker({ number }) {
+  return <span className="kicker" aria-hidden="true">{String(number).padStart(2, '0')} /</span>;
+}
+
 const images = import.meta.glob('./assets/images/*', { eager: true, query: '?url', import: 'default' });
 
 function Photo({ image, eager = false }) {
@@ -27,9 +51,9 @@ function money(value, currency = 'USD') {
   }).format(value);
 }
 
-function OfferCard({ offer, onClaim }) {
+function OfferCard({ offer, index, onClaim }) {
   return (
-    <article className={'offer-card ' + (offer.variant === 'red' ? 'offer-red' : 'offer-dark')}>
+    <article data-reveal style={{ '--i': index }} className={'offer-card ' + (offer.variant === 'red' ? 'offer-red' : 'offer-dark')}>
       <div className="offer-content">
         {(offer.label || offer.discountPercent != null) && (
           <p className="offer-label">{offer.label || offer.discountPercent + '% off'}</p>
@@ -91,6 +115,10 @@ export default function App() {
     { id: 'gallery', label: 'Gallery', visible: showGallery },
     { id: 'contact', label: 'Contact', visible: true },
   ].filter(({ visible }) => visible);
+  // Number the content sections in the order they appear.
+  const numbered = links.filter(({ id }) => id !== 'home').map(({ id }) => id);
+  const numberOf = (id) => numbered.indexOf(id) + 1;
+  useReveal(numbered.join('|') + activeOffers.length);
 
   function startInquiry(offer) {
     const draft = getInquiry(gym, offer);
@@ -117,7 +145,11 @@ export default function App() {
         <section id="home" className="hero" aria-labelledby="hero-title">
           <div className="shell hero-grid">
             <div className="hero-copy">
-              <h1 id="hero-title">{gym.slogan}</h1>
+              <h1 id="hero-title" aria-label={gym.slogan.replace(/\n/g, ' ')}>
+                {gym.slogan.split('\n').map((line, index) => (
+                  <span className="slam" key={index} style={{ '--i': index }} aria-hidden="true">{line}</span>
+                ))}
+              </h1>
               <p>{gym.description}</p>
               <div className="hero-actions">
                 <button ref={heroJoin} type="button" className="button button-red" onClick={join}>Join Now <ArrowRight size={16} aria-hidden="true" /></button>
@@ -132,13 +164,29 @@ export default function App() {
         </section>
 
         {showFacilities && (
+          <div className="ticker" aria-hidden="true">
+            <div className="ticker-track">
+              {[0, 1].map((copy) => (
+                <span key={copy}>
+                  {facilities.map((facility) => <span key={facility.id}>{facility.title}<i>/</i></span>)}
+                  <span>{gym.location}<i>/</i></span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {showFacilities && (
           <section id="facilities" className="section paper" aria-labelledby="facilities-title">
             <div className="shell">
-              <h2 id="facilities-title">{gym.sectionTitles?.facilities ?? 'Facilities'}</h2>
-              <p className="section-intro">{gym.introduction}</p>
+              <div className="section-head" data-reveal>
+                <Kicker number={numberOf('facilities')} />
+                <h2 id="facilities-title">{gym.sectionTitles?.facilities ?? 'Facilities'}</h2>
+              </div>
+              <p className="section-intro" data-reveal>{gym.introduction}</p>
               <div className="facility-grid">
-                {facilities.map((facility) => (
-                  <article className="facility" key={facility.id}>
+                {facilities.map((facility, index) => (
+                  <article className="facility" key={facility.id} data-reveal style={{ '--i': index }}>
                     <div className="facility-photo"><Photo image={facility} /></div>
                     <div className="facility-copy"><h3>{facility.title}</h3><p>{facility.description}</p></div>
                   </article>
@@ -148,14 +196,17 @@ export default function App() {
           </section>
         )}
 
-        {gym.sections.schedule && <TrainingSchedule schedule={schedule} status={status} timezone={gym.timezone} />}
+        {gym.sections.schedule && <TrainingSchedule schedule={schedule} status={status} timezone={gym.timezone} number={numberOf('schedule')} />}
 
         {activeOffers.length > 0 && (
           <section id="offers" className="section offers-section" aria-labelledby="offers-title">
             <div className="shell">
-              <h2 id="offers-title">Exclusive Offers</h2>
+              <div className="section-head" data-reveal>
+                <Kicker number={numberOf('offers')} />
+                <h2 id="offers-title">Exclusive Offers</h2>
+              </div>
               <div className="offers-grid">
-                {activeOffers.map((offer) => <OfferCard key={offer.id} offer={offer} onClaim={startInquiry} />)}
+                {activeOffers.map((offer, index) => <OfferCard key={offer.id} offer={offer} index={index} onClaim={startInquiry} />)}
               </div>
             </div>
           </section>
@@ -164,9 +215,12 @@ export default function App() {
         {showGallery && (
           <section id="gallery" className="section paper" aria-labelledby="gallery-title">
             <div className="shell">
-              <h2 id="gallery-title">{gym.sectionTitles?.gallery ?? 'Gallery'}</h2>
+              <div className="section-head" data-reveal>
+                <Kicker number={numberOf('gallery')} />
+                <h2 id="gallery-title">{gym.sectionTitles?.gallery ?? 'Gallery'}</h2>
+              </div>
               <div className="gallery-grid">
-                {gallery.map((image) => <div className="gallery-photo" key={image.id}><Photo image={image} /></div>)}
+                {gallery.map((image, index) => <div className="gallery-photo" key={image.id} data-reveal style={{ '--i': index }}><Photo image={image} /></div>)}
               </div>
             </div>
           </section>
@@ -174,9 +228,12 @@ export default function App() {
 
         <section id="contact" className="section contact-section" aria-labelledby="contact-title">
           <div className="shell">
-            <h2 id="contact-title">Join the District <span>/ {gym.location}</span></h2>
+            <div className="section-head" data-reveal>
+              <Kicker number={numberOf('contact')} />
+              <h2 id="contact-title">Join the District <span>/ {gym.location}</span></h2>
+            </div>
             <div className="contact-grid">
-              <div className="contact-card paper">
+              <div className="contact-card paper" data-reveal>
                 <h3>Visit the facility</h3>
                 <p className="contact-line"><MapPin size={16} aria-hidden="true" /> {gym.address}</p>
                 <dl className="contact-hours" aria-label="Opening hours">
@@ -192,7 +249,7 @@ export default function App() {
                 ))}</div>}
                 {gym.contacts.directions && <a className="button button-paper directions" href={gym.contacts.directions}>Get directions <ArrowUpRight size={15} aria-hidden="true" /></a>}
               </div>
-              <div className="contact-card training-card">
+              <div className="contact-card training-card" data-reveal style={{ '--i': 1 }}>
                 <h3>Start training today</h3>
                 {gym.membership?.monthlyPrice != null && (
                   <p className="membership-price">

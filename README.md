@@ -39,3 +39,7 @@ Landscape editorial sports photograph for the same premium industrial gym in Bei
 - `rowing.webp` — adult athlete training on an indoor rower with correct technique
 
 </details>
+
+## Design and motion
+
+An industrial training poster. The hero photo wipes open, the slogan slams in line by line, and the red corner brackets lock on. A red ticker band runs the facility names from `src/data/facilities.js`. Sections are numbered with a red rule that extends into view. Facility, offer and gallery photos start in monochrome and turn to colour on hover. Offers have an angled corner cut. In the schedule, the active day gets a red bar and the live session pulses. Buttons use a red sweep. Everything is static when the visitor prefers reduced motion.

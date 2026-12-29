@@ -10,7 +10,7 @@ export function Status({ status, compact = false }) {
   );
 }
 
-export default function TrainingSchedule({ schedule, status, timezone }) {
+export default function TrainingSchedule({ schedule, status, timezone, number }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const day = selectedDay ?? status.today;
   const hours = schedule[day];
@@ -19,8 +19,9 @@ export default function TrainingSchedule({ schedule, status, timezone }) {
   return (
     <section id="schedule" className="section schedule-section" aria-labelledby="schedule-title">
       <div className="shell">
-        <div className="section-heading">
-          <div>
+        <div className="section-heading" data-reveal>
+          <div className="section-head">
+            {number > 0 && <span className="kicker" aria-hidden="true">{String(number).padStart(2, '0')} /</span>}
             <h2 id="schedule-title">Weekly schedule</h2>
             <p className="subdued">Training hours in gym time ({timezone}).</p>
           </div>
@@ -41,7 +42,7 @@ export default function TrainingSchedule({ schedule, status, timezone }) {
             </button>
           ))}
         </div>
-        <div className="day-heading">
+        <div className="day-heading" key={day}>
           <h3>{dayNames[day]}</h3>
           {day === status.today && <span className="today-label">Today</span>}
           {hours && <span className="day-hours">{formatRange(hours.opens, hours.closes)}</span>}
@@ -59,7 +60,7 @@ export default function TrainingSchedule({ schedule, status, timezone }) {
         ) : hours.sessions.map((session) => {
           const active = status.day === day && status.session?.id === session.id;
           return (
-            <div key={session.id} className={'session-row' + (active ? ' is-active' : '')}>
+            <div key={day + session.id} className={'session-row' + (active ? ' is-active' : '')}>
               <span className="session-time">{formatRange(session.start, session.end)}</span>
               <div>
                 <h4>{session.name} {active && <span className="live-label">In progress</span>}</h4>
