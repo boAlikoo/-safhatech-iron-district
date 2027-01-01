@@ -1,6 +1,6 @@
 # Iron District Gym Landing Page
 
-Safhatech Product 02 is a reusable English-language gym website. Iron District is a fictional gym concept set in Beirut.
+Safhatech Product 02 is a reusable bilingual gym website in English and Arabic, with a right-to-left Arabic layout and a language switcher. Iron District is a fictional gym concept set in Beirut.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Use the local URL Vite prints. Run `npm test`, `npm run lint`, and `npm run buil
 
 The app uses React, JavaScript, Vite, Tailwind CSS, and Lucide React. The static build is in `dist/`. It requires no environment variables or backend. A live host should use HTTPS for clipboard access. Hosting, Git publishing, and contact verification are separate from this product copy.
 
-Use the [Customization Guide](./CUSTOMIZATION_GUIDE.md) for the gym identity, theme, facilities, weekly hours, offers, photography, and contact settings. Approved design references are in the adjacent product-level `Design-References/` directory.
+Use the [Customization Guide](./CUSTOMIZATION_GUIDE.md) for languages, the gym identity, theme, facilities, weekly hours, offers, photography, and contact settings. Approved design references are in the adjacent product-level `Design-References/` directory.
 
 <details>
 <summary>Photography sources and prompts</summary>
@@ -42,4 +42,4 @@ Landscape editorial sports photograph for the same premium industrial gym in Bei
 
 ## Design and motion
 
-An industrial training poster. The hero photo wipes open, the slogan slams in line by line, and the red corner brackets lock on. A red ticker band runs the facility names from `src/data/facilities.js`. Sections are numbered with a red rule that extends into view. Facility, offer and gallery photos start in monochrome and turn to colour on hover. Offers have an angled corner cut. In the schedule, the active day gets a red bar and the live session pulses. Buttons use a red sweep. Everything is static when the visitor prefers reduced motion.
+An industrial training poster. The hero photo wipes open, the slogan slams in line by line, and the red corner brackets lock on. A red ticker band runs the facility names from `src/data/facilities.js`. Sections are numbered with a red rule that extends into view. Facility, offer and gallery photos start in monochrome and turn to colour on hover. Offers have an angled corner cut. In the schedule, the active day gets a red bar and the live session pulses. Buttons use a red sweep. Everything is static when the visitor prefers reduced motion. In Arabic, the slam, wipe, sweep and ticker run in the mirrored direction, and the display font switches to Cairo.

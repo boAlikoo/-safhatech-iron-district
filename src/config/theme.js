@@ -12,4 +12,7 @@ export const theme = {
   green: '#82D8A7',
   display: '"Barlow Condensed", Impact, sans-serif',
   body: '"DM Sans", system-ui, sans-serif',
+  // Arabic fonts, used when the page is in Arabic.
+  'display-ar': '"Cairo", "Barlow Condensed", sans-serif',
+  'body-ar': '"IBM Plex Sans Arabic", "DM Sans", system-ui, sans-serif',
 };
